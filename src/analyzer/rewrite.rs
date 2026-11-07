@@ -54,6 +54,7 @@ impl RewriteAdvisor {
                 } else {
                     match kind {
                         ConstraintKind::ForeignKey {
+                            column,
                             references_table,
                             references_column,
                         } => Some(format!(
@@ -64,7 +65,7 @@ impl RewriteAdvisor {
                              ALTER TABLE {} VALIDATE CONSTRAINT {};",
                             table,
                             name,
-                            name.trim_end_matches("_fk").trim_end_matches("_fkey"),
+                            column,
                             references_table,
                             references_column,
                             table,

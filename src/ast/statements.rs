@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConstraintKind {
     ForeignKey {
+        column: String,
         references_table: String,
         references_column: String,
     },
@@ -137,8 +138,8 @@ impl DdlStatement {
             DdlStatement::AlterTableAddConstraint { table, name, kind, not_valid, .. } => {
                 let nv = if *not_valid { " NOT VALID" } else { "" };
                 let k_str = match kind {
-                    ConstraintKind::ForeignKey { references_table, references_column } => {
-                        format!("FOREIGN KEY REFERENCES {}({})", references_table, references_column)
+                    ConstraintKind::ForeignKey { column, references_table, references_column } => {
+                        format!("FOREIGN KEY ({}) REFERENCES {}({})", column, references_table, references_column)
                     }
                     ConstraintKind::Check { expression } => format!("CHECK ({})", expression),
                     ConstraintKind::Unique { columns } => format!("UNIQUE ({})", columns.join(", ")),

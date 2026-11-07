@@ -172,7 +172,8 @@ impl DdlParser {
             // Constraint Kind
             let kind = if self.match_token(&TokenType::Foreign) {
                 self.match_token(&TokenType::Key);
-                let _col = self.read_parenthesized_identifiers();
+                let cols = self.read_parenthesized_identifiers();
+                let col = cols.first().cloned().unwrap_or_else(|| "id".to_string());
                 let mut ref_table = String::new();
                 let mut ref_col = String::new();
                 if self.match_token(&TokenType::References) {
@@ -185,6 +186,7 @@ impl DdlParser {
                     }
                 }
                 ConstraintKind::ForeignKey {
+                    column: col,
                     references_table: ref_table,
                     references_column: ref_col,
                 }
